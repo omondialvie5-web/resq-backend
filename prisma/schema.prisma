@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  INSTITUTION_ADMIN
+  RESPONDER
+  GENERAL_USER
+}
+
+enum EmergencyStatus {
+  PENDING
+  RESPONDING
+  RESOLVED
+  CANCELLED
+}
+
+model Institution {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  address       String
+  contactEmail  String   @unique
+  createdAt     DateTime @default(now())
+  users         User[]
+  emergencies   Emergency[]
+  timetables    Timetable[]
+}
+
+model User {
+  id            String   @id @default(uuid())
+  fullName      String
+  email         String   @unique
+  password      String
+  phone         String   @unique
+  role          UserRole   @default(GENERAL_USER)
+  institutionId  String?
+  institution   Institution? @relation(fields: [institutionId], references: [id])
+  shifts        Timetable[]
+  assignedEmergencies Emergency[] @relation("ResponderToEmergency")
+  triggeredEmergencies Emergency[] @relation("UserToEmergency")
+  createdAt     DateTime @default(now())
+}
+
+model Timetable {
+  id             String   @id @default(uuid())
+  responderId    String
+  responder      User     @relation(fields: [responderId], references: [id])
+  institutionId  String
+  institution    Institution @relation(fields: [institutionId], references: [id])
+  shiftStart     DateTime
+  shiftEnd       DateTime
+  isActive       Boolean  @default(true)
+}
+
+model Emergency {
+  id             String          @id @default(uuid())
+  description    String
+  latitude       Float
+  longitude      Float
+  status         EmergencyStatus @default(PENDING)
+  userId         String
+  user           User            @relation("UserToEmergency", fields: [userId], references: [id])
+  institutionId  String
+  institution    Institution     @relation(fields: [institutionId], references: [id])
+  responderId    String?
+  responder      User?           @relation("ResponderToEmergency", fields: [responderId], references: [id])
+  createdAt      DateTime        @default(now())
+  resolvedAt     DateTime?
+}
+
+model ChatMessage {
+  id           String   @id @default(uuid())
+  emergencyId  String
+  senderId     String
+  message      String
+  createdAt    DateTime @default(now())
+}
