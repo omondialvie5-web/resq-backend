@@ -9,9 +9,9 @@ datasource db {
 
 enum UserRole {
   SUPER_ADMIN
-  INSTITUTION_ADMIN
+  INST_ADMIN
   RESPONDER
-  GENERAL_USER
+  USER
 }
 
 enum EmergencyStatus {
@@ -38,7 +38,7 @@ model User {
   email         String   @unique
   password      String
   phone         String   @unique
-  role          UserRole   @default(GENERAL_USER)
+  role          UserRole   @default(USER)
   institutionId  String?
   institution   Institution? @relation(fields: [institutionId], references: [id])
   shifts        Timetable[]

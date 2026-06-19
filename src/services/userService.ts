@@ -10,7 +10,7 @@ export const createUserInInstitution = async (data: any) => {
             email: data.email,
             password: hashedPassword,
             phone: data.phone,
-            role: data.role, // e.g., 'INSTITUTION_ADMIN' or 'RESPONDER'
+            role: data.role, // e.g., 'INST_ADMIN' or 'RESPONDER'
             institutionId: data.institutionId, // Linking the user to the org
         },
     });
